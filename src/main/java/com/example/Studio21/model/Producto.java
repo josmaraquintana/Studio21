@@ -312,6 +312,17 @@ public class Producto {
         pedidoReserva = null;
     }
 
+    public void liberarPorCancelacionPagada() {
+        if (estadoDisponibilidad != EstadoDisponibilidad.VENDIDA && estadoDisponibilidad != EstadoDisponibilidad.APARTADA) {
+            throw new IllegalStateException("La pieza no se encuentra vendida ni apartada");
+        }
+        estadoDisponibilidad = EstadoDisponibilidad.DISPONIBLE;
+        pedidoReserva = null;
+        if (estadoVerificacion == EstadoVerificacion.VERIFICADA) {
+            activo = true;
+        }
+    }
+
     public void agregarImagen(ImagenProducto imagen) {
         Objects.requireNonNull(imagen);
         if (imagen.getProducto() != this) {
