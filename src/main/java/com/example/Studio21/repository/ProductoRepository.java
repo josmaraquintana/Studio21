@@ -4,7 +4,8 @@ import com.example.Studio21.enums.CondicionProducto;
 import com.example.Studio21.enums.EstadoDisponibilidad;
 import com.example.Studio21.enums.EstadoVerificacion;
 import com.example.Studio21.model.Producto;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -55,22 +56,26 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     // Visible = verificada y publicada, o ya vendida (el detalle sigue mostrando "Vendida").
     // Los filtros que llegan en null se ignoran; el orden llega en el Sort.
     @Query("SELECT p FROM Producto p WHERE " +
-           "p.estadoVerificacion = com.example.Studio21.enums.EstadoVerificacion.VERIFICADA AND " +
-           "(p.activo = true OR p.estadoDisponibilidad = com.example.Studio21.enums.EstadoDisponibilidad.VENDIDA) AND " +
-           "(:texto IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) " +
-           "OR LOWER(p.artista.nombre) LIKE LOWER(CONCAT('%', :texto, '%'))) AND " +
-           "(:categoriaId IS NULL OR p.categoria.id = :categoriaId) AND " +
-           "(:artistaId IS NULL OR p.artista.id = :artistaId) AND " +
-           "(:condicion IS NULL OR p.condicion = :condicion) AND " +
-           "(:disponibilidad IS NULL OR p.estadoDisponibilidad = :disponibilidad) AND " +
-           "(:precioMax IS NULL OR p.precioReventa <= :precioMax)")
-    List<Producto> buscarPublico(@Param("texto") String texto,
+            "p.activo = true AND " +
+            "p.estadoVerificacion = com.example.Studio21.enums.EstadoVerificacion.VERIFICADA AND " +
+            "(:texto IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) " +
+            "OR LOWER(p.artista.nombre) LIKE LOWER(CONCAT('%', :texto, '%'))) AND " +
+            "(:categoriaId IS NULL OR p.categoria.id = :categoriaId) AND " +
+            "(:artistaId IS NULL OR p.artista.id = :artistaId) AND " +
+            "(:talla IS NULL OR LOWER(p.talla) = LOWER(:talla)) AND " +
+            "(:condicion IS NULL OR p.condicion = :condicion) AND " +
+            "(:disponibilidad IS NULL OR p.estadoDisponibilidad = :disponibilidad) AND " +
+            "(:precioMin IS NULL OR p.precioReventa >= :precioMin) AND " +
+            "(:precioMax IS NULL OR p.precioReventa <= :precioMax)")
+    Page<Producto> buscarPublico(@Param("texto") String texto,
                                  @Param("categoriaId") Long categoriaId,
                                  @Param("artistaId") Long artistaId,
+                                 @Param("talla") String talla,
                                  @Param("condicion") CondicionProducto condicion,
                                  @Param("disponibilidad") EstadoDisponibilidad disponibilidad,
+                                 @Param("precioMin") BigDecimal precioMin,
                                  @Param("precioMax") BigDecimal precioMax,
-                                 Sort sort);
+                                 Pageable pageable);
 
     @Query("SELECT p FROM Producto p WHERE p.id = :id AND " +
            "p.estadoVerificacion = com.example.Studio21.enums.EstadoVerificacion.VERIFICADA AND " +
