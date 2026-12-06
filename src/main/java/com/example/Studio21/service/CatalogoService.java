@@ -15,6 +15,9 @@ import com.example.Studio21.repository.ProductoRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.Studio21.dto.PaginaDTO;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,16 +40,29 @@ public class CatalogoService {
         this.artistas = artistas;
     }
 
-    public List<ProductoResumenDTO> buscar(String texto, Long categoriaId, Long artistaId,
-                                           CondicionProducto condicion, EstadoDisponibilidad disponibilidad,
-                                           BigDecimal precioMax, String orden) {
+    private static final int TAMANIO_PAGINA = 12;
+
+    public PaginaDTO<ProductoResumenDTO> buscar(String texto, Long categoriaId, Long artistaId, String talla,
+                                                CondicionProducto condicion, EstadoDisponibilidad disponibilidad,
+                                                BigDecimal precioMin, BigDecimal precioMax,
+                                                Integer pagina, String orden) {
+        if (precioMin != null && precioMin.signum() < 0) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser negativo");
+        }
         if (precioMax != null && precioMax.signum() < 0) {
             throw new IllegalArgumentException("El precio máximo no puede ser negativo");
         }
-        String textoLimpio = (texto == null || texto.isBlank()) ? null : texto.trim();
-        return productos.buscarPublico(textoLimpio, categoriaId, artistaId, condicion, disponibilidad,
-                        precioMax, ordenar(orden))
-                .stream().map(this::aResumen).toList();
+        if (precioMin != null && precioMax != null && precioMin.compareTo(precioMax) > 0) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser mayor que el máximo");
+        }
+        int numeroPagina = (pagina == null) ? 0 : pagina;
+        if (numeroPagina < 0) {
+            throw new IllegalArgumentException("La página no puede ser negativa");
+        }
+        Pageable pageable = PageRequest.of(numeroPagina, TAMANIO_PAGINA, ordenar(orden));
+        return PaginaDTO.de(productos.buscarPublico(limpiar(texto), categoriaId, artistaId, limpiar(talla),
+                        condicion, disponibilidad, precioMin, precioMax, pageable)
+                .map(this::aResumen));
     }
 
     public ProductoDetalleDTO detalle(Long id) {
@@ -79,11 +95,17 @@ public class CatalogoService {
             return Sort.by(Sort.Direction.DESC, "id");
         }
         return switch (orden) {
-            case "precio_asc" -> Sort.by(Sort.Direction.ASC, "precioReventa");
-            case "nombre" -> Sort.by(Sort.Direction.ASC, "nombre");
+            case "precio_asc" -> Sort.by(Sort.Direction.ASC, "precioReventa").and(Sort.by("id"));
+            case "precio_desc" -> Sort.by(Sort.Direction.DESC, "precioReventa").and(Sort.by("id"));
+            case "nombre" -> Sort.by(Sort.Direction.ASC, "nombre").and(Sort.by("id"));
             default -> throw new IllegalArgumentException(
-                    "Orden no válido. Usa: recientes, precio_asc o nombre");
+                    "Orden no válido. Usa: recientes, precio_asc, precio_desc o nombre");
         };
+    }
+
+    // Convierte los textos vacíos en null para que el filtro se ignore.
+    private String limpiar(String texto) {
+        return (texto == null || texto.isBlank()) ? null : texto.trim();
     }
 
     private ProductoResumenDTO aResumen(Producto p) {

@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.example.Studio21.dto.PaginaDTO;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 /** Catálogo público (sin JWT). Lo consumen catalogo.html y producto.html. */
 @RestController
@@ -27,15 +27,19 @@ public class ProductoApiController {
 
     // catalogo.html: buscador, filtros y "Ordenar por". Todos los parámetros son opcionales.
     @GetMapping
-    public List<ProductoResumenDTO> listar(
-            @RequestParam(required = false) String texto,
-            @RequestParam(required = false) Long categoriaId,
-            @RequestParam(required = false) Long artistaId,
+    public PaginaDTO<ProductoResumenDTO> listar(
+            @RequestParam(name = "q", required = false) String texto,
+            @RequestParam(name = "categoria", required = false) Long categoriaId,
+            @RequestParam(name = "artista", required = false) Long artistaId,
+            @RequestParam(required = false) String talla,
             @RequestParam(required = false) CondicionProducto condicion,
             @RequestParam(required = false) EstadoDisponibilidad disponibilidad,
+            @RequestParam(required = false) BigDecimal precioMin,
             @RequestParam(required = false) BigDecimal precioMax,
-            @RequestParam(required = false) String orden) {
-        return catalogo.buscar(texto, categoriaId, artistaId, condicion, disponibilidad, precioMax, orden);
+            @RequestParam(name = "page", required = false) Integer pagina,
+            @RequestParam(name = "sort", required = false) String orden) {
+        return catalogo.buscar(texto, categoriaId, artistaId, talla, condicion, disponibilidad,
+                precioMin, precioMax, pagina, orden);
     }
 
     // producto.html: detalle de una pieza.
