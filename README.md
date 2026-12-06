@@ -200,8 +200,8 @@ El cliente inicia sesión con `POST /api/auth/login` y recibe un `token`. Las ru
    `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`. La URL JDBC se configura
    con `DB_URL`. Si necesitas conservar los JWT entre reinicios, configura `JWT_SECRET`
    en tu entorno con una clave aleatoria de al menos 32 bytes.
-2. Abre la carpeta `frontend/` como raíz de Live Server y sirve `login.html` en el puerto
-   5500. Abre `http://127.0.0.1:5500/login.html` o `http://localhost:5500/login.html`.
+2. Con `frontend/` servido como raíz en el puerto 5500, abre
+   `http://127.0.0.1:5500/login.html` o `http://localhost:5500/login.html`.
    Usa el mismo origen durante toda la sesión. El panel sigue en `http://localhost:8080/admin`.
 3. Para probar con datos del equipo, usa el comprador `cliente@example.com` de
    `datos-mock.sql` con su contraseña de demostración. El script contiene el hash del comprador.
@@ -209,8 +209,8 @@ El cliente inicia sesión con `POST /api/auth/login` y recibe un `token`. Las ru
    el cambio de contraseña. Las cuentas administrativas de prueba figuran arriba.
 
 La URL del backend se configura en la constante `BASE_API` de
-`frontend/js/services/api.js`. Conserva el sufijo `/api/`. Para usar otro puerto u origen de
-Live Server, define `STUDIO21_FRONTEND_ORIGINS` al arrancar Spring con una lista de orígenes
+`frontend/js/services/api.js`. Conserva el sufijo `/api/`. Si el frontend se sirve desde
+otro origen, define `STUDIO21_FRONTEND_ORIGINS` al arrancar Spring con una lista de orígenes
 exactos separados por comas, por ejemplo `http://localhost:5501,http://127.0.0.1:5501`.
 
 Desde un módulo en `frontend/js/pages/` puedes consultar la cuenta así:
