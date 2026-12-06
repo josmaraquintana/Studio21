@@ -20,107 +20,93 @@ import java.util.List;
 @Service
 public class PedidoService {
 
-    @Autowired
     private PedidoRepository pedidoRepository;
+    private final NotificacionPedidoRepository notificacionRepository;
 
-    @Autowired
-    private ProductoRepository productoRepository;
-
-    @Autowired
-    private InventarioService inventarioService;
-
-    public List<Pedido> buscar(String texto, EstadoPedido estado) {
-        String filtro = (texto == null || texto.isBlank()) ? null : texto.trim();
-        return pedidoRepository.buscar(filtro, estado);
+    public PedidoService(PedidoRepository pedidoRepository, NotificacionPedidoRepository notificacionRepository) {
+        this.pedidoRepository = pedidoRepository;
+        this.notificacionRepository = notificacionRepository;
     }
 
-    // Los cinco pedidos más recientes para el resumen.
-    public List<Pedido> recientes() {
-        return pedidoRepository.obtenerRecientes().stream().limit(5).toList();
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> listarPedidosUsuario(Usuario usuario, EstadoPedido estado) {
+        List<Pedido> pedidos = (estado == null)
+                ? pedidoRepository.findByUsuarioOrderByFechaCompraDescIdDesc(usuario)
+                : pedidoRepository.findByUsuarioAndEstadoOrderByFechaCompraDescIdDesc(usuario, estado);
+                return pedidos.stream().map(PedidoResponse::fromEntity).toList();
     }
 
-    public Pedido buscarPorId(Long id) {
-        return pedidoRepository.findById(id).orElse(null);
+    @Transactional(readOnly = true)
+    public PedidoResponse obtenerDetalle(Usuario usuario, Long pedidoId) {
+        Pedido pedido = buscarValidandoPropietario(usuario, pedidoId);
+        return PedidoResponse.fromEntity(pedido);
     }
 
-    // Pagar convierte las piezas apartadas en vendidas.
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void registrarPago(Long id) {
-        Pedido pedido = obtenerPedido(id);
-        for (DetallePedido detalle : detallesOrdenados(pedido)) {
-            inventarioService.exigirExistencia(detalle.getProducto().getId());
-        }
-        pedido.pagar();
-        guardarConPiezas(pedido);
-    }
-
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void comenzarPreparacion(Long id) {
-        Pedido pedido = obtenerPedido(id);
-        pedido.procesar();
+    @Transactional
+    public PedidoResponse cancelarPedido(Usuario usuario, Long pedidoId) {
+        Pedido pedido = buscarValidandoPropietario(usuario, pedidoId);
+        pedido.cancelar(); // Solo PENDIENTE o PAGADO; libera productos a DISPONIBLE
         pedidoRepository.save(pedido);
+        registrarNotificacion(pedido, EstadoPedido.CANCELADO,
+                "Tu pedido " + pedido.getNumeroPedido() + " ha sido cancelado y las piezas fueron liberadas.");
+        return PedidoResponse.fromEntity(pedido);
     }
 
-    // Al despachar se registra la salida física (-1) de cada pieza del pedido.
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void registrarEnvio(Long id, String paqueteria, String numeroGuia, String fechaEnvio, Usuario admin) {
-        if (admin == null) {
-            throw new IllegalStateException("No hay un administrador en sesión.");
+    @Transactional
+    public PedidoResponse cambiarEstado(Long pedidoId, CambioEstadoPedidoRequest req) {
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido no encontrado"));
+
+        switch (req.getEstado()) {
+            case PAGADO -> pedido.pagar();
+            case PROCESANDO -> pedido.procesar();
+            case ENVIADO -> pedido.enviar(req.getPaqueteria(), req.getNumeroGuia(), LocalDateTime.now());
+            case ENTREGADO -> pedido.entregar(LocalDateTime.now());
+            case CANCELADO -> pedido.cancelar();
+            default -> throw new IllegalArgumentException("Transición de estado no válida");
         }
-        Pedido pedido = obtenerPedido(id);
-        LocalDateTime fecha = convertirFecha(fechaEnvio, "envío");
-        pedido.enviar(paqueteria == null ? null : paqueteria.trim(),
-                numeroGuia == null ? null : numeroGuia.trim(), fecha);
+
         pedidoRepository.save(pedido);
+        String msg = switch (req.getEstado()) {
+            case PAGADO -> "Pago confirmado para el pedido " + pedido.getNumeroPedido() + ".";
+            case PROCESANDO -> "Estamos preparando tu pedido " + pedido.getNumeroPedido() + ".";
+            case ENVIADO -> "Tu pedido " + pedido.getNumeroPedido() + " fue enviado vía " + pedido.getPaqueteria() + " (Guía: " + pedido.getNumeroGuia() + ").";
+            case ENTREGADO -> "¡Tu pedido " + pedido.getNumeroPedido() + " ha sido entregado!";
+            case CANCELADO -> "Tu pedido " + pedido.getNumeroPedido() + " ha sido cancelado.";
+            default -> "Actualización en pedido " + pedido.getNumeroPedido();
+        };
+        registrarNotificacion(pedido, req.getEstado(), msg);
+        return PedidoResponse.fromEntity(pedido);
+    }
 
-        for (DetallePedido detalle : detallesOrdenados(pedido)) {
-            inventarioService.registrarDespacho(detalle.getProducto().getId(), admin,
-                    "Despacho " + pedido.getNumeroPedido(), fecha);
+    @Transactional(readOnly = true)
+    public List<NotificacionResponse> listarNotificaciones(Usuario usuario) {
+        return notificacionRepository.findByUsuarioOrderByFechaCreacionDesc(usuario)
+                .stream().map(NotificacionResponse::fromEntity).toList();
+    }
+
+    @Transactional
+    public void marcarNotificacionLeida(Usuario usuario, Long notificacionId) {
+        NotificacionPedido n = notificacionRepository.findById(notificacionId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Notificación no encontrada"));
+        if (!n.getUsuario().getId().equals(usuario.getId())) {
+            throw new AccesoDenegadoException("No puedes modificar esta notificación");
         }
+        n.marcarComoLeida();
+        notificacionRepository.save(n);
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void registrarEntrega(Long id, String fechaEntrega) {
-        Pedido pedido = obtenerPedido(id);
-        pedido.entregar(convertirFecha(fechaEntrega, "entrega"));
-        pedidoRepository.save(pedido);
+    private void registrarNotificacion(Pedido pedido, EstadoPedido nuevoEstado, String mensaje) {
+        notificacionRepository.save(new NotificacionPedido(pedido.getUsuario(), pedido, nuevoEstado, mensaje));
     }
 
-    // Cancelar un pedido pendiente libera las piezas apartadas, sin generar entradas físicas.
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void cancelar(Long id) {
-        Pedido pedido = obtenerPedido(id);
-        pedido.cancelar();
-        guardarConPiezas(pedido);
-    }
-
-    private Pedido obtenerPedido(Long id) {
-        return pedidoRepository.buscarParaActualizar(id)
-                .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado."));
-    }
-
-    // Las piezas cambian de disponibilidad junto con el pedido; se guardan ambas.
-    private void guardarConPiezas(Pedido pedido) {
-        for (DetallePedido detalle : detallesOrdenados(pedido)) {
-            productoRepository.save(detalle.getProducto());
+    private Pedido buscarValidandoPropietario(Usuario usuario, Long pedidoId) {
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido no encontrado con ID " + pedidoId));
+        if (!pedido.getUsuario().getId().equals(usuario.getId())) {
+            throw new AccesoDenegadoException("403 Forbidden: Este pedido pertenece a otro usuario");
         }
-        pedidoRepository.save(pedido);
+        return pedido;
     }
 
-    private List<DetallePedido> detallesOrdenados(Pedido pedido) {
-        return pedido.getDetalles().stream()
-                .sorted(java.util.Comparator.comparing(detalle -> detalle.getProducto().getId())).toList();
-    }
-
-    // El input datetime-local envía el formato 2024-10-24T10:15.
-    private LocalDateTime convertirFecha(String texto, String campo) {
-        if (texto == null || texto.isBlank()) {
-            throw new IllegalArgumentException("La fecha de " + campo + " es obligatoria.");
-        }
-        try {
-            return LocalDateTime.parse(texto);
-        } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("La fecha de " + campo + " no es válida.");
-        }
-    }
 }
