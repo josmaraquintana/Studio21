@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Confirmar pedido | Studio 21</title>
+    <link rel="icon" href="img/logo-claro.svg" type="image/svg+xml"/>
+    <link rel="stylesheet" href="css/styles.css"/>
+    <script type="module" src="js/pages/checkout.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">
+    Saltar al contenido
+</a>
+<header class="site-header">
+    <div class="container header-inner">
+        <a aria-label="Studio 21, inicio" data-vista="">
+            <img alt="Studio 21" class="logo" height="64" src="img/logo-claro.svg" width="240"/>
+        </a>
+        <nav aria-label="Navegación principal" class="site-nav">
+            <a data-vista="catalogo">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                    <rect height="7" rx="1" width="7" x="3" y="3">
+                    </rect>
+                    <rect height="7" rx="1" width="7" x="14" y="3">
+                    </rect>
+                    <rect height="7" rx="1" width="7" x="3" y="14">
+                    </rect>
+                    <rect height="7" rx="1" width="7" x="14" y="14">
+                    </rect>
+                </svg>
+                Catálogo
+            </a>
+            <a aria-current="page" href="carrito.html">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path d="M5 7h14l1 14H4L5 7Z">
+                    </path>
+                    <path d="M8 8V6a4 4 0 0 1 8 0v2">
+                    </path>
+                </svg>
+                Carrito
+            </a>
+            <a data-vista="pedidos">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 5 9-5M12 12v9M8 5l9 5">
+                    </path>
+                </svg>
+                Pedidos
+            </a>
+            <a data-cuenta href="login.html">
+                <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                    <circle cx="12" cy="7" r="4">
+                    </circle>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2">
+                    </path>
+                </svg>
+                <span>Iniciar sesión</span>
+            </a>
+            <button type="button" class="link-button" data-salir hidden>Cerrar sesión</button>
+        </nav>
+    </div>
+</header>
+<!-- checkout.js llena direcciones y piezas, y manda el pedido a POST /api/pedidos. -->
+<main class="container" id="contenido">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">
+                Studio 21
+            </p>
+            <h1>
+                Confirma tu pedido
+            </h1>
+            <p class="muted">
+                Revisa la dirección, las piezas y el método de pago.
+            </p>
+        </div>
+    </div>
+    <form id="checkout" method="post">
+        <fieldset class="split" disabled aria-label="Datos del pedido">
+            <div class="stack">
+                <section class="panel">
+                    <h2>
+                        1. Dirección de entrega
+                    </h2>
+                    <div id="direcciones">
+                        <p class="muted">
+                            Cargando direcciones...
+                        </p>
+                    </div>
+                    <a data-vista="direcciones">
+                        Administrar mis direcciones
+                    </a>
+                </section>
+                <section class="panel">
+                    <h2>
+                        2. Método de pago
+                    </h2>
+                    <!-- Los value son los del enum MetodoPago del backend. -->
+                    <label class="choice">
+                        <input checked name="metodoPago" type="radio" value="TARJETA"/>
+                        <span>
+         <strong>
+          Tarjeta
+         </strong>
+         <small>
+          Débito o crédito
+         </small>
+        </span>
+                    </label>
+                    <label class="choice">
+                        <input name="metodoPago" type="radio" value="TRANSFERENCIA"/>
+                        <span>
+         <strong>
+          Transferencia
+         </strong>
+         <small>
+          Transferencia bancaria
+         </small>
+        </span>
+                    </label>
+                    <label class="choice">
+                        <input name="metodoPago" type="radio" value="PAYPAL"/>
+                        <span>
+         <strong>
+          PayPal
+         </strong>
+         <small>
+          Cuenta PayPal
+         </small>
+        </span>
+                    </label>
+                </section>
+                <section class="panel">
+                    <h2>
+                        3. Tus piezas
+                    </h2>
+                    <div class="stack lista-piezas" id="piezas">
+                    </div>
+                </section>
+            </div>
+            <aside class="panel summary">
+                <h2>
+                    Resumen
+                </h2>
+                <dl>
+                    <div>
+                        <dt>
+                            Subtotal
+                        </dt>
+                        <dd id="subtotal">
+                            —
+                        </dd>
+                    </div>
+                    <div class="total">
+                        <dt>
+                            Total
+                        </dt>
+                        <dd id="total">
+                            —
+                        </dd>
+                    </div>
+                </dl>
+                <div class="notice">
+                    <p>
+                        Al confirmar, las piezas quedan apartadas y el pedido pendiente de pago.
+                    </p>
+                </div>
+                <button class="btn btn-block" type="submit">
+                    Confirmar pedido
+                </button>
+                <p class="mensaje-formulario" role="status"></p>
+            </aside>
+        </fieldset>
+    </form>
+</main>
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <img alt="Studio 21" class="logo" height="64" src="img/logo-oscuro.svg" width="240"/>
+            <p>
+                Merch original. Nuevas historias.
+                <br/>
+                Donada por fans, para otros fans.
+            </p>
+        </div>
+        <nav aria-label="Enlaces del sitio" class="footer-links">
+            <a data-vista="catalogo">
+                Tienda
+            </a>
+            <a data-vista="admin">
+                Administración
+            </a>
+        </nav>
+    </div>
+</footer>
+</body>
+</html>
