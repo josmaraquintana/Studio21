@@ -8,7 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DireccionRepository extends JpaRepository<Direccion, Long> {
 
-    List<Direccion> findByUsuarioIdOrderByIdAsc(Long usuarioId);
-
+    List<Direccion> findByUsuarioOrderByPredeterminadaDescIdAsc(Usuario usuario);
+    
     Optional<Direccion> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+    Optional<Direccion> findByUsuarioAndPredeterminadaTrue(Usuario usuario);
+    
+    long countByUsuario(Usuario usuario);
 }

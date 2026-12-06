@@ -14,34 +14,12 @@ import org.springframework.data.jpa.repository.Lock;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
+    List<Pedido> findByUsuarioOrderByFechaCompraDescIdDesc(Usuario usuario);
+    List<Pedido> findByUsuarioAndEstadoOrderByFechaCompraDescIdDesc(Usuario usuario, EstadoPedido estado);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Pedido p where p.id = :id")
-    Optional<Pedido> buscarParaActualizar(@Param("id") Long id);
+    @Query("SELECT COALESCE(SUM(p.total), 0) FROM Pedido p WHERE p.usuario = :usuario AND p.estado <> enums.EstadoPedido.CANCELADO")
+    BigDecimal calcularTotalGastadoPorUsuario(@Param("usuario") Usuario usuario);
 
-    List<Pedido> findByUsuarioIdOrderByIdDesc(Long usuarioId);
-
-    Optional<Pedido> findByIdAndUsuarioId(Long id, Long usuarioId);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Pedido p where p.id = :id and p.usuario.id = :usuarioId")
-    Optional<Pedido> buscarParaActualizarDelUsuario(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
-
-    @Query("select d.producto.id from DetallePedido d where d.pedido.id = :id order by d.producto.id")
-    List<Long> productoIds(@Param("id") Long id);
-
-    // Busca por número de pedido o nombre del cliente y filtra por estado; ambos filtros son opcionales.
-    @Query("SELECT p FROM Pedido p WHERE " +
-           "(:texto IS NULL OR LOWER(p.numeroPedido) LIKE LOWER(CONCAT('%', :texto, '%')) " +
-           "OR LOWER(p.usuario.nombre) LIKE LOWER(CONCAT('%', :texto, '%'))) AND " +
-           "(:estado IS NULL OR p.estado = :estado) " +
-           "ORDER BY p.id DESC")
-    List<Pedido> buscar(@Param("texto") String texto, @Param("estado") EstadoPedido estado);
-
-    // Pedidos más recientes primero.
-    @Query("SELECT p FROM Pedido p ORDER BY p.id DESC")
-    List<Pedido> obtenerRecientes();
-
-    // true si la pieza aparece en algún pedido.
-    boolean existsByDetallesProductoId(Long productoId);
+    @Query("SELECT COALESCE(SUM(d.cantidad), 0) FROM DetallePedido d WHERE d.pedido.usuario = :usuario AND d.pedido.estado <> enums.EstadoPedido.CANCELADO")
+    Long contarPiezasCompradasPorUsuario(@Param("usuario") Usuario usuario);
 }
