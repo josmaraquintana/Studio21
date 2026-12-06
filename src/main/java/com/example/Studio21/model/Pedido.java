@@ -197,10 +197,10 @@ public class Pedido {
     }
 
     public void cancelar() {
-        if (estado != EstadoPedido.PENDIENTE) {
+        if (estado != EstadoPedido.PENDIENTE && estado != EstadoPedido.PAGADO) {
             throw new IllegalStateException("Solo se puede cancelar un pedido pendiente de pago");
         }
-        if (confirmado) {
+        if (estado == EstadoPedido.PENDIENTE && confirmado) {
             validarApartados();
             for (DetallePedido detalle : detalles) {
                 detalle.getProducto().liberar(this);
