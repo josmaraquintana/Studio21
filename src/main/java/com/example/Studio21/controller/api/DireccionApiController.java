@@ -24,35 +24,57 @@ import java.util.List;
 public class DireccionApiController {
 
     private final DireccionService direcciones;
-    private final UsuarioActual usuarioActual;
+    private final UsuarioActualService usuarioActual;
 
-    public DireccionApiController(DireccionService direcciones, UsuarioActual usuarioActual) {
+    public DireccionApiController(DireccionService direcciones, UsuarioActualService usuarioActual) {
         this.direcciones = direcciones;
         this.usuarioActual = usuarioActual;
     }
 
     // direcciones.html (tarjetas) y checkout.html (paso 1, elegir dirección).
     @GetMapping
-    public List<DireccionDTO> listar() {
-        return direcciones.listar(usuarioActual.id());
+    public ResponseEntity<List<DireccionResponse> listar(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        Usuario usuario = usuarioActualService.obtenerUsuarioActual(userId);
+        return ResponseEntity.ok(direccionService.listarPorUsuario(usuario));
     }
 
     // direcciones.html: botón "Guardar dirección".
     @PostMapping
-    public ResponseEntity<DireccionDTO> crear(@Valid @RequestBody DireccionRequestDTO datos) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(direcciones.crear(usuarioActual.id(), datos));
+    public ResponseEntity<DireccionResponse> crear(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @Valid @RequestBody DireccionRequestDTO request) {
+
+        Usuario usuario = usuarioActualService.obtenerUsuarioActual(userId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(direcciones.crear(usuario, request));
     }
 
     // direcciones.html: botón "Editar dirección".
     @PutMapping("/{id}")
-    public DireccionDTO actualizar(@PathVariable Long id, @Valid @RequestBody DireccionRequestDTO datos) {
-        return direcciones.actualizar(usuarioActual.id(), id, datos);
+    public DireccionDTO actualizar(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @PathVariable Long id, 
+            @Valid @RequestBody DireccionRequest request) {
+
+        Usuario usuario = usuarioActualService.obtenerUsuarioActual(userId);
+        return ResponseEntity.ok(direccionService.actualizar(usuario, id, request));
+    }
+
+    @PatchMapping("/{id}/predeterminada")
+    public ResponseEntity<DireccionResponse> establecerPredeterminada(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @PathVariable Long id) {
+        Usuario usuario = usuarioActualService.obtenerUsuarioActual(userId);
+        return ResponseEntity.ok(direccionService.marcarPredeterminada(usuario, id));
     }
 
     // direcciones.html: quitar una dirección guardada.
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        direcciones.eliminar(usuarioActual.id(), id);
+    public ResponseEntity<Void> eliminar(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @PathVariable Long id) {
+        Usuario usuario = usuarioActualService.obtenerUsuarioActual(userId);
+        direcciones.eliminar(usuario, id);
         return ResponseEntity.noContent().build();
     }
 }

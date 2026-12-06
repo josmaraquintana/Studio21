@@ -20,11 +20,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/cuenta")
 public class CuentaController {
-    private final CuentaService cuentaService;
+    private final UsuarioActualService usuarioActualService;
+    private final PedidoRepository pedidoRepository;
+    private final DireccionRepository direccionRepository;
+    private final NotificacionPedidoRepository notificacionRepository;
 
-    public CuentaController(CuentaService cuentaService) {
-        this.cuentaService = cuentaService;
+    public CuentaController(UsuarioActualService usuarioActualService,
+                            PedidoRepository pedidoRepository,
+                            DireccionRepository direccionRepository,
+                            NotificacionPedidoRepository notificacionRepository) {
+        this.usuarioActualService = usuarioActualService;
+        this.pedidoRepository = pedidoRepository;
+        this.direccionRepository = direccionRepository;
+        this.notificacionRepository = notificacionRepository;
     }
+
+    @GetMapping("/metricas")
+    public ResponseEntity<MetricasCuentaResponse> obtenerMetricas(
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+        Usuario u = usuarioActualService.obtenerUsuarioActual(userId);
+        return ResponseEntity.ok(new MetricasCuentaResponse(
+                u.getId(),
+                u.getNombre(),
+                u.getCorreo(),
+                u.getTelefono(),
+                pedidoRepository.calcularTotalGastadoPorUsuario(u),
+                pedidoRepository.contarPiezasCompradasPorUsuario(u),
+                pedidoRepository.findByUsuarioOrderByFechaCompraDescIdDesc(u).size(),
+                direccionRepository.countByUsuario(u),
+                notificacionRepository.countByUsuarioAndLeidaFalse(u)
+        ));
 
     @GetMapping
     public CuentaResponse verCuenta() {
