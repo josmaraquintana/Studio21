@@ -6,6 +6,10 @@ import com.example.Studio21.security.ApiSecurityErrorHandler;
 import com.example.Studio21.security.JwtAuthFilter;
 import com.example.Studio21.security.JwtService;
 import jakarta.servlet.http.HttpSession;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -27,10 +31,19 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtService jwtService,
-                                              ObjectMapper objectMapper) throws Exception {
+                                              ObjectMapper objectMapper,
+                                              @Value("${studio21.frontend.origins:http://localhost:5500,http://127.0.0.1:5500}")
+                                              String[] origenes) throws Exception {
+        var cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of(origenes));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        var rutasCors = new UrlBasedCorsConfigurationSource();
+        rutasCors.registerCorsConfiguration("/api/**", cors);
         var errores = new ApiSecurityErrorHandler(objectMapper);
         http
             .securityMatcher("/api/**")
+            .cors(config -> config.configurationSource(rutasCors))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // Solo la API usa Bearer JWT; los formularios del panel conservan CSRF.
             .csrf(csrf -> csrf.disable())

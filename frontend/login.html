@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Iniciar sesión | Studio 21</title>
+  <link rel="icon" href="img/logo-claro.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script type="module" src="js/pages/login.js"></script>
+ </head>
+ <body>
+  <a class="skip" href="#contenido">
+   Saltar al contenido
+  </a>
+  <header class="site-header">
+   <div class="container header-inner">
+    <a aria-label="Studio 21, inicio" data-vista="">
+     <img alt="Studio 21" class="logo" height="64" src="img/logo-claro.svg" width="240"/>
+    </a>
+    <nav aria-label="Navegación principal" class="site-nav">
+     <a data-vista="catalogo">
+      <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+       <rect height="7" rx="1" width="7" x="3" y="3">
+       </rect>
+       <rect height="7" rx="1" width="7" x="14" y="3">
+       </rect>
+       <rect height="7" rx="1" width="7" x="3" y="14">
+       </rect>
+       <rect height="7" rx="1" width="7" x="14" y="14">
+       </rect>
+      </svg>
+      Catálogo
+     </a>
+     <a data-vista="carrito">
+      <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+       <path d="M5 7h14l1 14H4L5 7Z">
+       </path>
+       <path d="M8 8V6a4 4 0 0 1 8 0v2">
+       </path>
+      </svg>
+      Carrito
+     </a>
+     <a data-vista="pedidos">
+      <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+       <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 5 9-5M12 12v9M8 5l9 5">
+       </path>
+      </svg>
+      Pedidos
+     </a>
+     <a data-cuenta href="login.html">
+      <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+       <circle cx="12" cy="7" r="4">
+       </circle>
+       <path d="M4 21v-2a8 8 0 0 1 16 0v2">
+       </path>
+      </svg>
+      <span>Iniciar sesión</span>
+     </a>
+     <button type="button" class="link-button" data-salir hidden>Cerrar sesión</button>
+    </nav>
+   </div>
+  </header>
+  <main class="container" id="contenido">
+   <div class="auth-layout">
+    <aside class="auth-story">
+     <img alt="Studio 21" src="img/logo-oscuro.svg"/>
+     <p class="eyebrow">
+      De fan a fan
+     </p>
+     <h2>
+      Lo que amas,
+      <br/>
+      con otra historia.
+     </h2>
+     <p>
+      Encuentra merch de tus artistas favoritos y dale una segunda vida.
+     </p>
+     <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+      <path d="M9 18V5l11-2v13M9 8l11-2">
+      </path>
+      <ellipse cx="6" cy="18" rx="3" ry="3">
+      </ellipse>
+      <ellipse cx="17" cy="16" rx="3" ry="3">
+      </ellipse>
+     </svg>
+    </aside>
+    <section class="auth-form">
+     <h1>
+      Qué gusto verte
+     </h1>
+     <p class="muted">
+      Inicia sesión para continuar con tu colección.
+     </p>
+     <form method="post">
+      <div class="stack">
+       <div class="field">
+        <label for="correo">
+         Correo electrónico *
+        </label>
+        <input id="correo" name="correo" autocomplete="email" maxlength="150" placeholder="nombre@correo.com" required="" type="email"/>
+       </div>
+       <div class="field">
+        <label for="password">
+         Contraseña *
+        </label>
+        <input autocomplete="current-password" id="password" name="contrasenia" required="" type="password"/>
+       </div>
+       <button class="btn" type="submit" disabled>
+        Iniciar sesión
+        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+         <path d="M4 12h16m-6-6 6 6-6 6">
+         </path>
+        </svg>
+       </button>
+      </div>
+      <p class="mensaje-formulario" role="status"></p>
+     </form>
+     <p class="small section-space">
+      ¿Primera vez aquí?
+      <a href="registro.html">
+       Regístrate
+      </a>
+     </p>
+    </section>
+   </div>
+  </main>
+  <footer class="site-footer">
+   <div class="container footer-inner">
+    <div>
+     <img alt="Studio 21" class="logo" height="64" src="img/logo-oscuro.svg" width="240"/>
+     <p>
+      Merch original. Nuevas historias.
+      <br/>
+      Donada por fans, para otros fans.
+     </p>
+    </div>
+    <nav aria-label="Enlaces del sitio" class="footer-links">
+     <a data-vista="catalogo">
+      Tienda
+     </a>
+     <a data-vista="admin">
+      Administración
+     </a>
+    </nav>
+   </div>
+  </footer>
+ </body>
+</html>

@@ -56,8 +56,8 @@ Antes de ejecutar el proyecto se deben configurar las siguientes variables de en
 
 ```properties
 DB_URL
-DB_USERNAME
-DB_PASSWORD
+SPRING_DATASOURCE_USERNAME
+SPRING_DATASOURCE_PASSWORD
 
 CLOUDINARY_CLOUD_NAME
 CLOUDINARY_API_KEY
@@ -115,7 +115,45 @@ Credenciales administrativas de prueba:
 Las pruebas automatizadas pueden ejecutarse con:
 
 ```bash
-./mvnw test
+bash mvnw test
 ```
 
-El entorno de pruebas utiliza una base de datos H2 independiente de la base de datos MySQL utilizada por la aplicación.
+La suite de seguridad usa MockMvc y dobles de prueba para comprobar el acceso al panel y a la API.
+## Avance 4.2 · Cuenta de cliente
+
+1. Desde la raíz del repositorio, con Java 21 y MySQL configurados, inicia Spring Boot con
+   `bash mvnw spring-boot:run` (en Windows, `mvnw.cmd spring-boot:run`). Para proporcionar
+   las credenciales de MySQL como variables estándar de Spring, usa
+   `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`. La URL JDBC se configura
+   con `DB_URL`. Si necesitas conservar los JWT entre reinicios, configura `JWT_SECRET`
+   en tu entorno con una clave aleatoria de al menos 32 bytes.
+2. Abre la carpeta `frontend/` como raíz de Live Server y sirve `login.html` en el puerto
+   5500. Abre `http://127.0.0.1:5500/login.html` o `http://localhost:5500/login.html`.
+   Usa el mismo origen durante toda la sesión. El panel sigue en `http://localhost:8080/admin`.
+3. Para probar con datos del equipo, usa el comprador `cliente@example.com` de
+   `datos-mock.sql` con su contraseña de demostración. El script contiene el hash del comprador.
+   También puedes crear una cuenta desde `registro.html` y usarla para probar la edición y
+   el cambio de contraseña. Las cuentas administrativas de prueba figuran arriba.
+
+La URL del backend se configura en la constante `BASE_API` de
+`frontend/js/services/api.js`. Conserva el sufijo `/api/`. Para usar otro puerto u origen de
+Live Server, define `STUDIO21_FRONTEND_ORIGINS` al arrancar Spring con una lista de orígenes
+exactos separados por comas, por ejemplo `http://localhost:5501,http://127.0.0.1:5501`.
+
+Desde un módulo en `frontend/js/pages/` puedes consultar la cuenta así:
+
+```js
+import { api } from '../services/api.js';
+
+const perfil = await api('cuenta', { protegida: true });
+```
+
+Usa rutas relativas a la base y pasa un objeto en `datos` para enviar JSON. El método
+predeterminado es GET. Usa `metodo: 'POST'` para `auth/login` y `auth/registro`, y
+`metodo: 'PUT'` con `protegida: true` para `cuenta` y `cuenta/contrasenia`. Esta
+última recibe `{ actual, nueva }` y responde `204`. El servicio devuelve `null` en ese
+caso y lanza un error con el mensaje de la API cuando falla la petición.
+
+La sesión de cliente utiliza la clave `studio21.sesionCliente` de localStorage. Cerrar
+sesión la elimina. Las peticiones de la API omiten cookies y el panel mantiene su
+sesión HTTP y sus formularios con CSRF.
