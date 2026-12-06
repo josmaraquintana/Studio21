@@ -15,6 +15,9 @@ public class Direccion {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
+    @Column(length = 60)
+    private String alias = "Casa";
+
     @Column(nullable = false, length = 100)
     private String destinatario;
 
@@ -39,11 +42,18 @@ public class Direccion {
     @Column(nullable = false, length = 10)
     private String codigoPostal;
 
+    @Column(nullable = false)
+    private boolean predeterminada = false;
+
     public Direccion() {
     }
 
     public Long getId() {
         return id;
+    }
+
+    public String getAlias() { 
+        return alias; 
     }
 
     public Usuario getUsuario() {
@@ -114,8 +124,11 @@ public class Direccion {
         this.codigoPostal = codigoPostal;
     }
 
-    public Direccion(Usuario usuario, String destinatario, String telefono, String calle, String numeroExterior, String colonia, String ciudad, String estado, String codigoPostal) {
+    public Direccion(Usuario usuario, String alias, String destinatario, String telefono, String calle,
+                     String numeroExterior, String colonia, String ciudad, String estado,
+                     String codigoPostal, boolean predeterminada) {
         this.usuario = Objects.requireNonNull(usuario);
+        setAlias(alias);
         this.destinatario = Objects.requireNonNull(destinatario);
         this.telefono = Objects.requireNonNull(telefono);
         this.calle = Objects.requireNonNull(calle);
@@ -124,6 +137,7 @@ public class Direccion {
         this.ciudad = Objects.requireNonNull(ciudad);
         this.estado = Objects.requireNonNull(estado);
         this.codigoPostal = Objects.requireNonNull(codigoPostal);
+        this.predeterminada = predeterminada;
         usuario.agregarDireccion(this);
     }
 
