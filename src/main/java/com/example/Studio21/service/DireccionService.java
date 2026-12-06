@@ -14,34 +14,49 @@ import java.util.List;
 
 @Service
 public class DireccionService {
-    private final DireccionRepository direcciones;
-    private final UsuarioRepository usuarios;
+    private final DireccionRepository direccionRepository;
 
-    public DireccionService(DireccionRepository direcciones, UsuarioRepository usuarios) {
-        this.direcciones = direcciones;
-        this.usuarios = usuarios;
+    public DireccionService(DireccionRepository direccionRepository) {
+        this.direccionRepository = direccionRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<DireccionDTO> listar(Long usuarioId) {
-        return direcciones.findByUsuarioIdOrderByIdAsc(usuarioId).stream()
-                .map(this::aDTO)
-                .toList();
+    public List<DireccionResponse> listarPorUsuario(Usuario usuario) {
+        return direccionRepository.findByUsuarioOrderByPredeterminadaDescIdAsc(usuario)
+                .stream().map(DireccionResponse::fromEntity).toList();
     }
 
     @Transactional
-    public DireccionDTO crear(Long usuarioId, DireccionRequestDTO datos) {
-        Usuario usuario = usuarios.findById(usuarioId)
-                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
-        Direccion direccion = new Direccion(usuario, datos.destinatario().trim(), datos.telefono().trim(),
-                datos.calle().trim(), datos.numeroExterior().trim(), datos.colonia().trim(),
-                datos.ciudad().trim(), datos.estado().trim(), datos.codigoPostal().trim());
-        return aDTO(direcciones.save(direccion));
+    public DireccionResponse crear(Usuario usuario, DireccionRequest req) {
+        boolean esPrimera = direccionRepository.countByUsuario(usuario) == 0;
+        boolean marcarPredeterminada = req.isPredeterminada() || esPrimera;
+
+        if (marcarPredeterminada) {
+            desmarcarPredeterminadaActual(usuario);
+        }
+        Direccion nueva = new Direccion(
+                usuario, req.getAlias(), req.getDestinatario(), req.getTelefono(),
+                req.getCalle(), req.getNumeroExterior(), req.getColonia(),
+                req.getCiudad(), req.getEstado(), req.getCodigoPostal(), marcarPredeterminada
+            );
+        return DireccionResponse.fromEntity(direccionRepository.save(nueva));
     }
 
     @Transactional
-    public DireccionDTO actualizar(Long usuarioId, Long id, DireccionRequestDTO datos) {
-        Direccion direccion = buscarPropia(usuarioId, id);
+    public DireccionResponse actualizar(Usuario usuario, Long id, DireccionRequest req) {
+        Direccion direccion = buscarValidandoPropietario(usuario, id);
+
+        if (direccion.isPredeterminada() && !direccion.isPredeterminada()) {
+            desmarcarPredeterminadaActual(usuario);
+            direccion.setPredeterminada(true);
+        } else if (!req.isPredeterminada() && direccion.isPredeterminada()) {
+            // Evita quedarse sin dirección predeterminada si hay más direcciones
+            long total = direccionRepository.countByUsuario(usuario);
+            if (total == 1) direccion.setPredeterminada(true);
+            else direccion.setPredeterminada(false);
+        }
+
+        direccion.setAlias(req.getAlias());
         direccion.setDestinatario(datos.destinatario().trim());
         direccion.setTelefono(datos.telefono().trim());
         direccion.setCalle(datos.calle().trim());
@@ -50,23 +65,39 @@ public class DireccionService {
         direccion.setCiudad(datos.ciudad().trim());
         direccion.setEstado(datos.estado().trim());
         direccion.setCodigoPostal(datos.codigoPostal().trim());
-        return aDTO(direccion);
+
+        return DireccionResponse.fromEntity(direccionRepository.save(direccion));    
     }
 
     @Transactional
-    public void eliminar(Long usuarioId, Long id) {
-        Direccion direccion = buscarPropia(usuarioId, id);
-        direccion.getUsuario().eliminarDireccion(direccion);
-        direcciones.delete(direccion);
+    public DireccionResponse marcarPredeterminada(Usuario usuario, Long id) {
+        Direccion dir = buscarValidandoPropietario(usuario, id);
+        desmarcarPredeterminadaActual(usuario);
+        dir.setPredeterminada(true);
+        return DireccionResponse.fromEntity(direccionRepository.save(dir));
+    }
+    
+    @Transactional
+    public void eliminar(Usuario usuario, Long id) {
+        Direccion direccion = buscarValidandoPropietario(usuario, id);
+        boolean eraPredeterminada = direccion.isPredeterminada();
+        usuario.eliminarDireccion(direccion);
+        direccionRepository.delete(direccion);
     }
 
-    private Direccion buscarPropia(Long usuarioId, Long id) {
-        return direcciones.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new NotFoundException("Dirección no encontrada"));
+    private Direccion buscarValidandoPropietario(Usuario usuario, Long id) {
+        Direccion dir = direccionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Dirección no encontrada"));
+        if (!dir.getUsuario().getId().equals(usuario.getId())) {
+            throw new AccesoDenegadoException("No tienes permiso para acceder a esta dirección");
+        }
+        return dir;
     }
 
-    private DireccionDTO aDTO(Direccion d) {
-        return new DireccionDTO(d.getId(), d.getDestinatario(), d.getTelefono(), d.getCalle(),
-                d.getNumeroExterior(), d.getColonia(), d.getCiudad(), d.getEstado(), d.getCodigoPostal());
+    private void desmarcarPredeterminadaActual(Usuario usuario) {
+        direccionRepository.findByUsuarioAndPredeterminadaTrue(usuario).ifPresent(actual -> {
+            actual.setPredeterminada(false);
+            direccionRepository.save(actual);
+        });
     }
 }
