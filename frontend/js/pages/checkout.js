@@ -46,8 +46,7 @@ function mostrarPedido(pedido) {
                 <a class="btn" href="pedido.html?id=${pedido.id}">Ver mi pedido</a>
                 <a class="btn btn-outline" href="catalogo.html">Seguir explorando</a>
             </div>
-        </section>`;
-    conectarEnlacesTienda();
+        </section>`
 }
 
 prepararCabecera();
