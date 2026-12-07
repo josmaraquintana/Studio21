@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Mis direcciones | Studio 21</title>
+        <link rel="icon" href="img/logo-claro.svg" type="image/svg+xml"/>
+        <link rel="stylesheet" href="css/styles.css"/>
+        <script type="module" src="js/pages/direcciones.js"></script>
+    </head>
+    <body>
+        <a class="skip" href="#contenido">
+            Saltar al contenido
+        </a>
+        <header class="site-header">
+            <div class="container header-inner">
+                <a aria-label="Studio 21, inicio" data-vista="">
+                    <img alt="Studio 21" class="logo" height="64" src="img/logo-claro.svg" width="240"/>
+                </a>
+                <nav aria-label="Navegación principal" class="site-nav">
+                    <a data-vista="catalogo">
+                        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                            <rect height="7" rx="1" width="7" x="3" y="3"></rect>
+                            <rect height="7" rx="1" width="7" x="14" y="3"></rect>
+                            <rect height="7" rx="1" width="7" x="3" y="14"></rect>
+                            <rect height="7" rx="1" width="7" x="14" y="14"></rect>
+                        </svg>
+                        Catálogo
+                    </a>
+                    <a href="carrito.html">
+                        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                            <path d="M5 7h14l1 14H4L5 7Z"></path>
+                            <path d="M8 8V6a4 4 0 0 1 8 0v2"></path>
+                        </svg>
+                        Carrito
+                    </a>
+                    <a data-vista="pedidos">
+                        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                            <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 5 9-5M12 12v9M8 5l9 5"></path>
+                        </svg>
+                        Pedidos
+                    </a>
+                    <a data-cuenta href="login.html">
+                        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24">
+                            <circle cx="12" cy="7" r="4"></circle>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                        </svg>
+                        <span>Iniciar sesión</span>
+                    </a>
+                    <button type="button" class="link-button" data-salir hidden>Cerrar sesión</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="container" id="contenido">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">Studio 21</p>
+                    <h1>Mis direcciones</h1>
+                    <p class="muted">Elige dónde recibir tus próximas piezas.</p>
+                </div>
+                <button class="btn" id="nueva" type="button">Nueva dirección</button>
+            </div>
+            <nav aria-label="Mi cuenta" class="tabs">
+                <a href="cuenta.html">Mis datos</a>
+                <a aria-current="page" href="direcciones.html">Direcciones</a>
+                <a href="pedidos.html">Mis pedidos</a>
+            </nav>
+            <div class="notice">
+                <p>Los pedidos conservan la dirección que elegiste al comprar. Editar o quitar una dirección no modifica pedidos anteriores.</p>
+            </div>
+            <p class="mensaje-formulario" id="mensaje" role="status"></p>
+            <div class="section-space" id="direcciones">
+                <p class="muted">Cargando direcciones...</p>
+            </div>
+            <details class="details-box section-space" id="formulario">
+                <summary>Agregar o editar dirección</summary>
+                <h2 id="titulo-formulario">Nueva dirección</h2>
+                <p class="muted">Los campos con * son obligatorios.</p>
+                <!-- Los name coinciden con DireccionRequestDTO; los pattern repiten las mismas reglas que valida el backend. -->
+                <form method="post">
+                <fieldset disabled aria-label="Datos de la dirección">
+                <section class="panel">
+                <div class="form-grid">
+                    <div class="field">
+                    <label for="dir-destinatario">Destinatario *</label>
+                    <input id="dir-destinatario" name="destinatario" type="text" autocomplete="name" maxlength="100" required/>
+                </div>
+                <div class="field">
+                    <label for="dir-telefono">Teléfono *</label>
+                    <input id="dir-telefono" name="telefono" type="tel" autocomplete="tel" pattern="[0-9+\(\)\- ]{7,20}" title="Usa de 7 a 20 caracteres: números, espacios, +, - o paréntesis." required/>
+                </div>
+                <div class="field">
+                    <label for="dir-calle">Calle *</label>
+                    <input id="dir-calle" name="calle" type="text" autocomplete="address-line1" maxlength="150" required/>
+                </div>
+                <div class="field">
+                    <label for="dir-numero">Número exterior *</label>
+                    <input id="dir-numero" name="numeroExterior" type="text" maxlength="20" required/>
+                </div>
+                <div class="field">
+                    <label for="dir-colonia">Colonia *</label>
+                    <input id="dir-colonia" name="colonia" type="text" maxlength="100" required/>
+                </div>
+                <div class="field">
+                    <label for="dir-ciudad">Ciudad o municipio *</label>
+                    <input id="dir-ciudad" name="ciudad" type="text" autocomplete="address-level2" maxlength="100" required/>                    </div>
+                <div class="field">
+                    <label for="dir-estado">Estado *</label>
+                    <input id="dir-estado" name="estado" type="text" autocomplete="address-level1" maxlength="100" required/>
+                </div>
+                <div class="field">
+                    <label for="dir-cp">Código postal *</label>
+                    <input id="dir-cp" name="codigoPostal" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" title="Escribe los 5 dígitos del código postal." required/>
+                </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit">Guardar dirección</button>
+                    <button class="btn btn-outline" id="cancelar" type="button">Cancelar</button>
+                </div>
+                </section>
+                </fieldset>
+                <p class="mensaje-formulario" role="status"></p>
+                </form>
+            </details>
+        </main>
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <div>
+                    <img alt="Studio 21" class="logo" height="64" src="img/logo-oscuro.svg" width="240"/>
+                    <p>
+                        Merch original. Nuevas historias.
+                        <br/>
+                        Donada por fans, para otros fans.
+                    </p>
+                </div>
+                <nav aria-label="Enlaces del sitio" class="footer-links">
+                    <a data-vista="catalogo">
+                        Tienda
+                    </a>
+                    <a data-vista="admin">
+                        Administración
+                    </a>
+                </nav>
+            </div>
+        </footer>
+        </body>
+</html>
