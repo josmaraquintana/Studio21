@@ -374,3 +374,11 @@ fieldset.split {
   .cart-item .item-price { grid-column: 3; text-align: right; }
   .cart-item .btn-quitar { grid-column: 3; justify-self: end; }
 }
+
+/* Direcciones y pedidos. */
+#filtros .btn { min-height: 38px; padding: 8px 14px; }
+#filtros .btn[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: white; }
+.lista-detalle { margin: 0; }
+.lista-detalle div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.lista-detalle div:last-child { border-bottom: 0; }
+.lista-detalle dd { margin: 0; font-weight: 700; }
