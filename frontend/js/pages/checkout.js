@@ -43,7 +43,7 @@ function mostrarPedido(pedido) {
             <p>Total: <strong>${formatearPrecio(pedido.total)}</strong> · <span class="pill ${pedido.estado}">Pendiente de pago</span></p>
             <p class="muted">Puedes revisar el estado de tu pedido en cualquier momento.</p>
             <div class="actions">
-                <a class="btn" href="pedidos.html">Ver mis pedidos</a>
+                <a class="btn" href="pedido.html?id=${pedido.id}">Ver mi pedido</a>
                 <a class="btn btn-outline" href="catalogo.html">Seguir explorando</a>
             </div>
         </section>`;

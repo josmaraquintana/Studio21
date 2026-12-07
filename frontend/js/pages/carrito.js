@@ -12,8 +12,7 @@ function mostrarCarrito(carrito) {
                 <h2>Tu carrito espera una historia</h2>
                 <p>Encuentra una pieza de tus artistas favoritos.</p>
                 <a class="btn" href="catalogo.html">Explorar catálogo</a>
-            </section>`;
-        conectarEnlacesTienda(); // le pone su dirección al enlace del catálogo recién creado
+            </section>`
         return;
     }
 
