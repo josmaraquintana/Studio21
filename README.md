@@ -1,184 +1,107 @@
-# Studio 21
+# Studio 21 · Backend
 
-Proyecto desarrollado para la materia de **Aplicaciones Web**.
+Proyecto de la materia de **Aplicaciones Web**.
 
-Studio 21 es una tienda de reventa de mercancía original de artistas obtenida mediante donaciones. Cada producto representa una pieza única y contiene información como condición, talla, precio y disponibilidad. Antes de ser publicado, el producto pasa por un proceso de verificación de autenticidad.
+Studio 21 es una tienda de reventa de mercancía original de artistas obtenida mediante donaciones. Cada producto es una **pieza única** con condición, talla, precio y disponibilidad, y pasa por una verificación de autenticidad antes de publicarse.
+
+Este repositorio contiene el **backend**: la API REST que consume la tienda y el panel de administración.
+
+> El frontend de la tienda (storefront) está en otro repositorio: **[Studio21-frontend](https://github.com/dannapina262718-tech/Studio21-frontend)**. Se comunican únicamente por peticiones HTTP.
 
 ## Tecnologías utilizadas
 
 - Java 21
-- Spring Boot
-- Spring Security
-- JWT (JJWT)
-- Thymeleaf
-- Spring Data JPA
-- Bean Validation
-- MySQL
-- Cloudinary
-- Maven
-- BCrypt
+- Spring Boot (Web, Data JPA, Validation, Thymeleaf)
+- Spring Security con JWT (JJWT) para la API y sesión con CSRF para el panel
+- BCrypt para las contraseñas
+- MySQL 8
+- Cloudinary para las imágenes de productos
+- Maven (incluye el wrapper `mvnw`)
+- JUnit, MockMvc y H2 para las pruebas
 - Postman
 
-## Funcionalidades principales
+## Requisitos previos
 
-El sistema cuenta con un panel de administración protegido mediante autenticación y roles.
+- **JDK 21**
+- **MySQL 8** o superior, corriendo en `localhost:3306`
+- **IntelliJ IDEA** u otro IDE con soporte para Maven
+- **Postman** (opcional, para probar la API)
 
-Desde el panel se pueden administrar:
+No hace falta instalar Maven: el proyecto incluye `mvnw` y `mvnw.cmd`.
 
-- Productos
-- Donaciones y donantes
-- Verificación de autenticidad
-- Inventario
-- Pedidos
-- Categorías
-- Artistas
+## Configuración del entorno
 
-También permite:
+### Base de datos
 
-- Iniciar y cerrar sesión.
-- Registrar y editar productos.
-- Subir imágenes de productos a Cloudinary.
-- Publicar o retirar productos.
-- Aprobar o rechazar la autenticidad de una pieza.
-- Registrar movimientos de inventario.
-- Administrar el estado de los pedidos.
-
-## Estructura del proyecto
-
-La aplicación sigue una arquitectura organizada en capas:
-
-- `controller`: manejo de solicitudes y navegación.
-- `service`: lógica de negocio.
-- `repository`: acceso a datos mediante Spring Data JPA.
-- `model`: entidades del sistema.
-- `templates`: vistas Thymeleaf.
-
-## Configuración
-
-Antes de ejecutar el proyecto se deben configurar las siguientes variables de entorno:
-
-```properties
-DB_URL
-SPRING_DATASOURCE_USERNAME
-SPRING_DATASOURCE_PASSWORD
-
-CLOUDINARY_CLOUD_NAME
-CLOUDINARY_API_KEY
-CLOUDINARY_API_SECRET
-```
-
-Las credenciales de Cloudinary y de la base de datos **no deben subirse al repositorio**.
-
-## Cómo ejecutar el proyecto
-
-1. Tener instalado **Java 21** y **MySQL**.
-
-2. Configurar las variables de entorno de MySQL y Cloudinary.
-
-3. Abrir en IntelliJ IDEA la carpeta que contiene el archivo `pom.xml`.
-
-4. Configurar el proyecto para utilizar JDK 21.
-
-5. Ejecutar:
-
-```text
-Studio21Application.java
-```
-
-6. Abrir el panel de administración en:
-
-```text
-http://localhost:8080/admin
-```
-
-La tienda pública se encuentra en:
-
-```text
-http://localhost:8080/
-```
-
-## Datos de demostración
-
-El proyecto incluye `datos-mock.sql` para cargar información de prueba en una base de datos local.
-
-Antes de utilizarlo, se debe permitir que JPA cree las tablas de la aplicación.
-
-Credenciales administrativas de prueba:
-
-| Usuario | Correo | Contraseña |
-|---|---|---|
-| Ori | `ori@studio21.com` | `admin123` |
-| Jos | `jos@studio21.com` | `admin123` |
-| Piña | `pina@studio21.com` | `admin123` |
-
-> Las cuentas y datos incluidos en el script son únicamente para demostración.
-
-## Pruebas
-
-Las pruebas automatizadas pueden ejecutarse con:
-
-```bash
-bash mvnw test
-```
-
-El entorno de pruebas utiliza una base de datos H2 independiente de la base de datos MySQL utilizada por la aplicación.
-La suite de seguridad usa MockMvc y dobles de prueba para comprobar el acceso al panel y a la API.
-
-## Avance 4.1 · API REST de la tienda
-
-
-### Requisitos de instalación
-
-- Java 21 (JDK)
-- MySQL 8 o superior corriendo en `localhost:3306`
-- IntelliJ IDEA u otro IDE con soporte para Maven
-- Postman, para probar la API
-
-No es necesario instalar Maven: el proyecto incluye el wrapper (`mvnw` y `mvnw.cmd`).
-
-### Configuración
-
-En `src/main/resources/application.properties`, cambiar el usuario y la contraseña de MySQL por los del equipo local:
+En `src/main/resources/application.properties`, cambia el usuario y la contraseña de MySQL por los de tu equipo:
 
 ```properties
 spring.datasource.username=root
 spring.datasource.password=1234
 ```
 
-Es lo único obligatorio para que arranque. La base `studio21db` se crea sola. El JWT y Cloudinary tienen valores por defecto, así que no hace falta configurarlos para probar la API.
+La base `studio21db` se crea sola. Si prefieres no editar el archivo, usa las variables de entorno `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` y, para otra URL, `DB_URL`.
 
-### Ejecución
+> No subas al repositorio tu contraseña real.
 
-1. Ejecutar `Studio21Application.java`.
-2. Detener la aplicación y ejecutar `datos-mock.sql` en MySQL Workbench.
-3. Volver a ejecutar `Studio21Application.java`.
-4. La API queda en `http://localhost:8080/api`.
+### Variables opcionales
 
-### Credenciales de prueba de la API
-
-| Rol | Correo | Contraseña |
+| Variable | Para qué sirve | Si no se define |
 |---|---|---|
-| Cliente | `cliente@example.com` | `cliente123` |
+| `JWT_SECRET` | Clave con la que se firman los tokens (mínimo 32 caracteres) | Se genera una al azar en cada arranque; los clientes deben volver a iniciar sesión al reiniciar |
+| `JWT_EXPIRATION_MS` | Duración del token en milisegundos | 24 horas |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Subir imágenes de productos a Cloudinary | Las imágenes del panel no se suben a Cloudinary |
+| `STUDIO21_FRONTEND_ORIGINS` | Orígenes del frontend permitidos por CORS, separados por comas | `http://localhost:5500,http://127.0.0.1:5500` |
 
-El cliente inicia sesión con `POST /api/auth/login` y recibe un `token`. Las rutas protegidas se llaman con el header `Authorization: Bearer {token}`.
+## Ejecución
 
-### Endpoints
+1. Abre en IntelliJ la carpeta que contiene `pom.xml` y selecciona el **JDK 21**.
+2. Ejecuta `Studio21Application.java` (o, desde la terminal, `mvnw.cmd spring-boot:run` en Windows y `./mvnw spring-boot:run` en macOS/Linux).
+3. Cuando aparezca `Started Studio21Application`, quedan disponibles:
+   - API REST: `http://localhost:8080/api`
+   - Panel de administración: `http://localhost:8080/admin`
 
-| Método | Endpoint | Pantalla que lo consume | Token |
+### Datos de demostración
+
+1. Ejecuta la aplicación una vez para que JPA cree las tablas.
+2. Detén la aplicación y ejecuta `datos-mock.sql` en MySQL Workbench.
+3. Vuelve a ejecutar la aplicación.
+
+### Frontend
+
+Con el backend corriendo, sigue las instrucciones del repositorio **[Studio21-frontend](https://github.com/dannapina262718-tech/Studio21-frontend)** y ábrelo en el puerto **5500**.
+
+## Credenciales de prueba
+
+Vienen en `datos-mock.sql` y son solo para demostración.
+
+| Rol | Dónde se usa | Correo | Contraseña |
+|---|---|---|---|
+| Administrador | Panel `/admin` | `ori@studio21.com` | `admin123` |
+| Administrador | Panel `/admin` | `jos@studio21.com` | `admin123` |
+| Administrador | Panel `/admin` | `pina@studio21.com` | `admin123` |
+| Cliente | Tienda (frontend) y API | `cliente@example.com` | `cliente123` |
+
+## API REST
+
+El cliente inicia sesión con `POST /api/auth/login` y recibe un `token`. Las rutas protegidas se llaman con el header `Authorization: Bearer {token}`. Los errores siempre responden con el mismo formato: `{ status, error, message, path, errors }`.
+
+| Método | Endpoint | Pantalla del frontend | Token |
 |---|---|---|---|
 | POST | `/api/auth/registro` | `registro.html` | No |
 | POST | `/api/auth/login` | `login.html` | No |
-| GET | `/api/cuenta` | `cuenta.html` (Mis datos) | Sí |
-| PUT | `/api/cuenta` | `cuenta.html` (guardar cambios) | Sí |
-| GET | `/api/productos` | `catalogo.html` (lista, buscador, filtros y orden) | No |
+| GET | `/api/cuenta` | `cuenta.html` | Sí |
+| PUT | `/api/cuenta` | `cuenta.html` (guardar datos) | Sí |
+| PUT | `/api/cuenta/contrasenia` | `cuenta.html` (cambiar contraseña) | Sí |
+| GET | `/api/productos` | `catalogo.html` (búsqueda, filtros y orden) | No |
 | GET | `/api/productos/{id}` | `producto.html` | No |
-| GET | `/api/categorias` | `catalogo.html` (filtro por categoría) | No |
-| GET | `/api/artistas` | `catalogo.html` (filtro por artista) | No |
-| GET | `/api/direcciones` | `direcciones.html` y `checkout.html` (paso 1) | Sí |
-| POST | `/api/direcciones` | `direcciones.html` (guardar dirección) | Sí |
-| PUT | `/api/direcciones/{id}` | `direcciones.html` (editar dirección) | Sí |
-| DELETE | `/api/direcciones/{id}` | `direcciones.html` (quitar dirección) | Sí |
-| GET | `/api/carrito` | `carrito.html` | Sí |
+| GET | `/api/categorias` | `catalogo.html` (filtro) | No |
+| GET | `/api/artistas` | `catalogo.html` (filtro) | No |
+| GET | `/api/direcciones` | `direcciones.html` y `checkout.html` | Sí |
+| POST | `/api/direcciones` | `direcciones.html` (guardar) | Sí |
+| PUT | `/api/direcciones/{id}` | `direcciones.html` (editar) | Sí |
+| DELETE | `/api/direcciones/{id}` | `direcciones.html` (quitar) | Sí |
+| GET | `/api/carrito` | `carrito.html` y `checkout.html` | Sí |
 | POST | `/api/carrito/items` | `producto.html` (agregar al carrito) | Sí |
 | DELETE | `/api/carrito/items/{productoId}` | `carrito.html` (quitar pieza) | Sí |
 | POST | `/api/pedidos` | `checkout.html` (confirmar pedido) | Sí |
@@ -186,47 +109,45 @@ El cliente inicia sesión con `POST /api/auth/login` y recibe un `token`. Las ru
 | GET | `/api/pedidos/{id}` | `pedido.html` | Sí |
 | PATCH | `/api/pedidos/{id}/cancelacion` | `pedido.html` (cancelar) | Sí |
 
-### Pruebas con Postman
+Más detalle del carrito y los pedidos en `docs/carrito-pedidos-api.md`.
 
-1. En Postman, `Import` y seleccionar los dos archivos de la carpeta `postman`.
-2. Elegir el environment **Studio21 Local** arriba a la derecha.
-3. Con la aplicación corriendo y los datos de demostración cargados, abrir la colección **Studio21 API** y dar clic en **Run**.
+## Panel de administración
 
-## Avance 4.2 · Cuenta de cliente
+Protegido con sesión, CSRF y rol `ADMIN`. Permite administrar productos (con imágenes, publicar y retirar), donaciones y donantes, verificación de autenticidad, inventario, pedidos (pagar, procesar, enviar, entregar o cancelar), categorías y artistas.
 
-1. Desde la raíz del repositorio, con Java 21 y MySQL configurados, inicia Spring Boot con
-   `bash mvnw spring-boot:run` (en Windows, `mvnw.cmd spring-boot:run`). Para proporcionar
-   las credenciales de MySQL como variables estándar de Spring, usa
-   `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`. La URL JDBC se configura
-   con `DB_URL`. Si necesitas conservar los JWT entre reinicios, configura `JWT_SECRET`
-   en tu entorno con una clave aleatoria de al menos 32 bytes.
-2. Con `frontend/` servido como raíz en el puerto 5500, abre
-   `http://127.0.0.1:5500/login.html` o `http://localhost:5500/login.html`.
-   Usa el mismo origen durante toda la sesión. El panel sigue en `http://localhost:8080/admin`.
-3. Para probar con datos del equipo, usa el comprador `cliente@example.com` de
-   `datos-mock.sql` con su contraseña de demostración. El script contiene el hash del comprador.
-   También puedes crear una cuenta desde `registro.html` y usarla para probar la edición y
-   el cambio de contraseña. Las cuentas administrativas de prueba figuran arriba.
+## Estructura del proyecto
 
-La URL del backend se configura en la constante `BASE_API` de
-`frontend/js/services/api.js`. Conserva el sufijo `/api/`. Si el frontend se sirve desde
-otro origen, define `STUDIO21_FRONTEND_ORIGINS` al arrancar Spring con una lista de orígenes
-exactos separados por comas, por ejemplo `http://localhost:5501,http://127.0.0.1:5501`.
-
-Desde un módulo en `frontend/js/pages/` puedes consultar la cuenta así:
-
-```js
-import { api } from '../services/api.js';
-
-const perfil = await api('cuenta', { protegida: true });
+```text
+Studio21/
+├── src/main/java/com/example/Studio21/
+│   ├── config/        Spring Security (dos cadenas: API con JWT y panel con sesión), CORS
+│   ├── controller/    Controladores REST (/api) y del panel (/admin)
+│   ├── dto/           Objetos de entrada y salida de la API
+│   ├── enums/         Estados y catálogos (EstadoPedido, MetodoPago, ...)
+│   ├── exception/     Excepciones y manejador global de errores
+│   ├── model/         Entidades JPA con sus reglas de negocio
+│   ├── repository/    Acceso a datos con Spring Data JPA
+│   ├── security/      JwtService, JwtAuthFilter, UsuarioActual
+│   ├── service/       Lógica de negocio y transacciones
+│   └── vista/         Apoyo para las vistas del panel
+├── src/main/resources/
+│   ├── templates/     Vistas Thymeleaf del panel
+│   ├── static/        CSS e imágenes del panel y de los productos de prueba
+│   └── application.properties
+├── src/test/          Pruebas automatizadas
+├── docs/              Documentación de la API y modelo de datos
+├── postman/           Colección y environment de Postman
+├── datos-mock.sql     Datos de demostración
+└── pom.xml
 ```
 
-Usa rutas relativas a la base y pasa un objeto en `datos` para enviar JSON. El método
-predeterminado es GET. Usa `metodo: 'POST'` para `auth/login` y `auth/registro`, y
-`metodo: 'PUT'` con `protegida: true` para `cuenta` y `cuenta/contrasenia`. Esta
-última recibe `{ actual, nueva }` y responde `204`. El servicio devuelve `null` en ese
-caso y lanza un error con el mensaje de la API cuando falla la petición.
+## Pruebas
 
-La sesión de cliente utiliza la clave `studio21.sesionCliente` de localStorage. Cerrar
-sesión la elimina. Las peticiones de la API omiten cookies y el panel mantiene su
-sesión HTTP y sus formularios con CSRF.
+```bash
+mvnw.cmd test        # Windows
+./mvnw test          # macOS / Linux
+```
+
+Las pruebas usan una base H2 en memoria, independiente de MySQL.
+
+Para Postman: importa los dos archivos de `postman/`, elige el environment **Studio21 Local** y, con la aplicación corriendo y los datos de demostración cargados, ejecuta la colección **Studio21 API** con **Run**.
